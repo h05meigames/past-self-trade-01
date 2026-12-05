@@ -36,8 +36,11 @@ function selfCheck(text) {
   if (typeof text !== "string" || text.trim().length === 0) {
     throw new Error("entry is empty");
   }
-  if (text.length > 280) {
-    throw new Error(`entry is ${text.length} chars, over the 280-char gate`);
+  // Count Unicode code points, not UTF-16 code units: text.length would
+  // miscount any astral character (e.g. an emoji) as two characters.
+  const len = [...text].length;
+  if (len > 280) {
+    throw new Error(`entry is ${len} chars, over the 280-char gate`);
   }
   if (/[\r\n]/.test(text)) {
     throw new Error("entry must be a single line");
@@ -61,5 +64,5 @@ selfCheck(ENTRY);
 const dir = outDir();
 mkdirSync(dir, { recursive: true });
 writeFileSync(join(dir, "entry.txt"), ENTRY, "utf8");
-console.log(`wrote ${ENTRY.length} chars to ${join(dir, "entry.txt")}`);
+console.log(`wrote ${[...ENTRY].length} chars to ${join(dir, "entry.txt")}`);
 console.log(ENTRY);
